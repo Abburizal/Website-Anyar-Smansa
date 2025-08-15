@@ -29,7 +29,6 @@ class Kontak_model {
         try {
             // Validasi data
             if (empty($data['nama']) || empty($data['email']) || empty($data['pesan'])) {
-                error_log("Kontak validation failed: missing required fields");
                 return false;
             }
 
@@ -42,11 +41,8 @@ class Kontak_model {
 
             // Validasi email
             if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-                error_log("Kontak validation failed: invalid email");
                 return false;
             }
-
-            error_log("Attempting to save contact: " . json_encode($data));
 
             // Query untuk menyimpan ke database
             $query = "INSERT INTO {$this->table} (nama, email, telepon, subjek, pesan, status, created_at, ip_address) 
@@ -61,18 +57,10 @@ class Kontak_model {
             $this->db->bind(':ip', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
 
             $result = $this->db->execute();
-            error_log("Database insert result: " . ($result ? 'SUCCESS' : 'FAILED'));
-            
-            if ($result) {
-                error_log("Contact successfully saved to database");
-            } else {
-                error_log("Failed to save contact to database");
-            }
             
             return $result;
             
         } catch (Exception $e) {
-            error_log("Error saving contact: " . $e->getMessage());
             return false;
         }
     }
@@ -87,15 +75,12 @@ class Kontak_model {
             $this->db->query($query);
             $results = $this->db->resultSet();
             
-            error_log("getAllKontak: Found " . count($results) . " records from database");
-            
             // Jika ada data dari database, return data real
             if (!empty($results)) {
                 return $results;
             }
             
             // Jika tidak ada data dari database, return data simulasi untuk demo
-            error_log("getAllKontak: No database records, returning demo data");
             return [
                 [
                     'id' => 1,

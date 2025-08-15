@@ -24,11 +24,6 @@ class Kontak extends Controller {
         // Set header untuk JSON response (AJAX support)
         header('Content-Type: application/json');
         
-        // Debug logging
-        error_log("=== KONTAK FORM SUBMISSION START ===");
-        error_log("Method: " . $_SERVER['REQUEST_METHOD']);
-        error_log("POST data: " . json_encode($_POST));
-        
         // Cek apakah data dikirim dengan metode POST
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             
@@ -36,8 +31,6 @@ class Kontak extends Controller {
                 // Basic validation dulu
                 if (empty($_POST['nama']) || empty($_POST['email']) || 
                     empty($_POST['subjek']) || empty($_POST['pesan'])) {
-                    
-                    error_log("Validation failed: missing fields");
                     echo json_encode([
                         'status' => 'error',
                         'message' => 'Semua field harus diisi!'
@@ -53,11 +46,8 @@ class Kontak extends Controller {
                     'pesan' => htmlspecialchars(trim($_POST['pesan']))
                 ];
                 
-                error_log("Data after sanitization: " . json_encode($data));
-                
                 // Validasi email
                 if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-                    error_log("Email validation failed: " . $data['email']);
                     echo json_encode([
                         'status' => 'error',
                         'message' => 'Format email tidak valid!'
@@ -83,15 +73,11 @@ class Kontak extends Controller {
                 }
                 
                 // Simpan ke database
-                error_log("Attempting to save to database...");
                 $kontakModel = $this->model('Kontak_model');
                 $dbResult = $kontakModel->simpanPesan($data);
                 
-                error_log("Database save result: " . ($dbResult ? 'SUCCESS' : 'FAILED'));
-                
                 if ($dbResult) {
                     // Berhasil disimpan ke database
-                    error_log("=== KONTAK FORM SUBMISSION SUCCESS ===");
                     echo json_encode([
                         'status' => 'success',
                         'message' => 'Pesan berhasil dikirim! Terima kasih atas pesan Anda. Data telah tersimpan dan akan segera ditindaklanjuti.'
@@ -105,10 +91,6 @@ class Kontak extends Controller {
                 }
                 
             } catch (Exception $e) {
-                error_log("=== KONTAK FORM SUBMISSION ERROR ===");
-                error_log("Error details: " . $e->getMessage());
-                error_log("Stack trace: " . $e->getTraceAsString());
-                
                 echo json_encode([
                     'status' => 'error',
                     'message' => 'Terjadi kesalahan saat memproses pesan. Detail: ' . $e->getMessage()
