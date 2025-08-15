@@ -66,9 +66,10 @@ class Database {
 
     /**
      * Eksekusi prepared statement
+     * @return bool True jika berhasil, false jika gagal
      */
     public function execute() {
-        $this->stmt->execute();
+        return $this->stmt->execute();
     }
 
     /**

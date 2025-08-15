@@ -1,5 +1,8 @@
 <?php
 
+// Environment Configuration
+define('ENVIRONMENT', 'development'); // development atau production
+
 // URL Dasar
 define('BASEURL', 'http://localhost/website-sekolah-mvc/public');
 

@@ -21,6 +21,9 @@
     </div>
 </div>
 
+<!-- Flash Messages -->
+<?php Flasher::flash(); ?>
+
 <!-- Filter & Stats Section -->
 <div class="row mb-5">
     <div class="col-lg-8">
@@ -81,10 +84,11 @@
                 </div>
                 
                 <!-- Hover overlay -->
-                <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0 transition-opacity" style="transition: opacity 0.3s ease;">
+                <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0 hover-overlay" style="transition: opacity 0.3s ease;">
                     <div class="text-white text-center">
                         <i class="fas fa-eye fs-2 mb-2"></i>
                         <div>Lihat Detail</div>
+                        <small class="mt-1 d-block">Klik untuk info lengkap</small>
                     </div>
                 </div>
             </div>
@@ -106,11 +110,13 @@
                         <div class="bg-primary rounded-circle p-2 me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
                             <i class="fas fa-users text-white small"></i>
                         </div>
-                        <small class="text-muted"><?= rand(50, 200); ?> peserta</small>
+                        <small class="text-muted"><?= $kgt['peserta'] ?? rand(50, 200); ?> peserta</small>
                     </div>
-                    <a href="#" class="btn btn-primary btn-sm">
+                    <button class="btn btn-primary btn-sm kegiatan-detail-btn"
+                            data-kegiatan-id="<?= $kgt['id']; ?>"
+                            data-kegiatan-title="<?= htmlspecialchars($kgt['judul']); ?>">
                         <i class="fas fa-arrow-right me-1"></i>Detail
-                    </a>
+                    </button>
                 </div>
             </div>
             
@@ -246,5 +252,183 @@ document.addEventListener('DOMContentLoaded', function() {
             if (actionOverlay) actionOverlay.style.opacity = '0';
         });
     });
+
+    // Handle detail button clicks with loading state and error handling
+    const detailButtons = document.querySelectorAll('.kegiatan-detail-btn');
+    
+    console.log('📋 Found kegiatan detail buttons:', detailButtons.length);
+    
+    detailButtons.forEach((button, index) => {
+        const buttonId = button.getAttribute('data-kegiatan-id');
+        const buttonTitle = button.getAttribute('data-kegiatan-title');
+        console.log(`🔘 Button ${index + 1}:`, { id: buttonId, title: buttonTitle });
+        
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const kegiatanId = this.getAttribute('data-kegiatan-id');
+            const kegiatanTitle = this.getAttribute('data-kegiatan-title');
+            const originalText = this.innerHTML;
+            
+            console.log('🖱️ Button clicked:', { id: kegiatanId, title: kegiatanTitle });
+            
+            // Validation
+            if (!kegiatanId || kegiatanId === '' || isNaN(kegiatanId) || parseInt(kegiatanId) <= 0) {
+                console.error('❌ Validation failed:', { id: kegiatanId });
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error Validasi!',
+                    text: 'ID kegiatan tidak valid atau tidak ditemukan',
+                    timer: 3000,
+                    showConfirmButton: true,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0d6efd'
+                });
+                return;
+            }
+
+            console.log('✅ Validation passed, proceeding with navigation...');
+
+            // Loading state with disabled button
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Memuat...';
+            this.disabled = true;
+            this.style.pointerEvents = 'none';
+            
+            // Track event for analytics
+            console.log(`🚀 Navigating to detail for kegiatan: ${kegiatanTitle} (ID: ${kegiatanId})`);
+            
+            // Simulate loading with timeout protection
+            const loadingTimeout = setTimeout(() => {
+                console.warn('⏰ Navigation timeout reached');
+                // Reset button state if taking too long
+                this.innerHTML = originalText;
+                this.disabled = false;
+                this.style.pointerEvents = '';
+                
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Timeout!',
+                    text: 'Permintaan memakan waktu terlalu lama. Silakan coba lagi.',
+                    showConfirmButton: true,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0d6efd'
+                });
+            }, 10000); // 10 second timeout
+            
+            // Simulate loading and redirect
+            setTimeout(() => {
+                try {
+                    // Clear timeout if successful
+                    clearTimeout(loadingTimeout);
+                    
+                    // Double-check validation before navigation
+                    const validIdPattern = /^[1-9]\d*$/;
+                    if (validIdPattern.test(kegiatanId)) {
+                        // Navigate to detail page
+                        const detailUrl = `<?= BASEURL; ?>/kegiatan/detail/${kegiatanId}`;
+                        console.log(`🔗 Navigating to: ${detailUrl}`);
+                        window.location.href = detailUrl;
+                    } else {
+                        throw new Error('Invalid ID format');
+                    }
+                    
+                } catch (error) {
+                    console.error('❌ Navigation error:', error);
+                    // Reset button state
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                    this.style.pointerEvents = '';
+                    
+                    // Show error message
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Memuat!',
+                        text: 'Terjadi kesalahan saat memuat detail kegiatan. Silakan coba lagi.',
+                        showConfirmButton: true,
+                        confirmButtonText: 'Coba Lagi',
+                        confirmButtonColor: '#0d6efd',
+                        footer: '<small>Jika masalah berlanjut, hubungi administrator</small>'
+                    });
+                }
+            }, 300); // Reduced delay for better UX
+        });
+
+        // Enhanced hover effects with transition protection
+        button.addEventListener('mouseenter', function() {
+            if (!this.disabled && this.style.pointerEvents !== 'none') {
+                this.style.transform = 'translateY(-1px)';
+                this.style.boxShadow = '0 4px 8px rgba(13, 110, 253, 0.3)';
+                this.style.transition = 'all 0.2s ease';
+            }
+        });
+
+        button.addEventListener('mouseleave', function() {
+            if (!this.disabled) {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '';
+            }
+        });
+    });
+
+    // Make cards clickable (entire card leads to detail)
+    const cards = document.querySelectorAll('.kegiatan-item .card');
+    cards.forEach(card => {
+        card.style.cursor = 'pointer';
+        
+        card.addEventListener('click', function(e) {
+            // Only trigger if not clicking on a button or link
+            if (!e.target.closest('button') && !e.target.closest('a')) {
+                const detailButton = this.querySelector('.kegiatan-detail-btn');
+                if (detailButton) {
+                    detailButton.click();
+                }
+            }
+        });
+    });
+
+    // Search and filter functionality
+    const searchInput = document.getElementById('searchKegiatan');
+    const filterSelect = document.getElementById('filterKegiatan');
+    const kegiatanItems = document.querySelectorAll('.kegiatan-item');
+    const emptyState = document.getElementById('emptyState');
+
+    function filterKegiatan() {
+        const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+        const selectedFilter = filterSelect ? filterSelect.value.toLowerCase() : '';
+        let visibleCount = 0;
+
+        kegiatanItems.forEach(item => {
+            const title = item.querySelector('.card-title').textContent.toLowerCase();
+            const description = item.querySelector('.card-text').textContent.toLowerCase();
+            
+            const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm);
+            const matchesFilter = selectedFilter === '' || title.includes(selectedFilter);
+
+            if (matchesSearch && matchesFilter) {
+                item.style.display = 'block';
+                visibleCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // Show/hide empty state
+        if (emptyState) {
+            if (visibleCount === 0) {
+                emptyState.classList.remove('d-none');
+            } else {
+                emptyState.classList.add('d-none');
+            }
+        }
+    }
+
+    // Add event listeners for search and filter
+    if (searchInput) {
+        searchInput.addEventListener('input', filterKegiatan);
+    }
+    
+    if (filterSelect) {
+        filterSelect.addEventListener('change', filterKegiatan);
+    }
 });
 </script>

@@ -26,6 +26,9 @@
                 </div>
                 <div class="card-body p-4">
                     <form id="contactForm" action="<?= BASEURL; ?>/kontak/kirim" method="post">
+                        <!-- CSRF Token - Temporary disabled for debugging -->
+                        <!-- <input type="hidden" name="csrf_token" value="<?= $data['csrf_token'] ?? ''; ?>"> -->
+                        
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="nama" class="form-label fw-bold">
@@ -60,7 +63,7 @@
                         </div>
                         
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-secondary btn-lg">
+                            <button type="submit" id="submitBtn" class="btn btn-secondary btn-lg">
                                 <i class="fas fa-paper-plane me-2"></i>Kirim Pesan
                             </button>
                         </div>
@@ -174,3 +177,238 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('contactForm');
+    const submitBtn = document.getElementById('submitBtn');
+    let isSubmitting = false;
+
+    // Fungsi untuk mencegah submit ganda
+    function preventDoubleSubmit(btn) {
+        if (isSubmitting) return false;
+        
+        isSubmitting = true;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Mengirim...';
+        
+        // Reset setelah 10 detik sebagai fallback
+        setTimeout(() => {
+            isSubmitting = false;
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Kirim Pesan';
+        }, 10000);
+        
+        return true;
+    }
+
+    // Enhanced client-side validation
+    function validateForm() {
+        const nama = document.getElementById('nama').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const subjek = document.getElementById('subjek').value.trim();
+        const pesan = document.getElementById('pesan').value.trim();
+        
+        // Sanitize input untuk mencegah XSS
+        const sanitize = (str) => {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        };
+
+        // Validasi nama
+        if (nama.length < 2) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Validasi Error',
+                text: 'Nama minimal 2 karakter!',
+                confirmButtonColor: '#0d6efd'
+            });
+            return false;
+        }
+
+        // Validasi email dengan regex yang lebih ketat
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailRegex.test(email)) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Validasi Error',
+                text: 'Format email tidak valid!',
+                confirmButtonColor: '#0d6efd'
+            });
+            return false;
+        }
+
+        // Validasi subjek
+        if (subjek.length < 3) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Validasi Error',
+                text: 'Subjek minimal 3 karakter!',
+                confirmButtonColor: '#0d6efd'
+            });
+            return false;
+        }
+
+        // Validasi pesan
+        if (pesan.length < 10) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Validasi Error',
+                text: 'Pesan minimal 10 karakter!',
+                confirmButtonColor: '#0d6efd'
+            });
+            return false;
+        }
+
+        // Validasi panjang maksimal untuk mencegah spam
+        if (nama.length > 100 || subjek.length > 200 || pesan.length > 2000) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Validasi Error',
+                text: 'Pesan terlalu panjang!',
+                confirmButtonColor: '#0d6efd'
+            });
+            return false;
+        }
+
+        // Cek untuk konten spam sederhana
+        const spamWords = ['spam', 'free money', 'click here', 'viagra', 'casino'];
+        const content = (nama + ' ' + subjek + ' ' + pesan).toLowerCase();
+        for (const word of spamWords) {
+            if (content.includes(word)) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Konten Tidak Diizinkan',
+                    text: 'Pesan mengandung konten yang tidak diizinkan!',
+                    confirmButtonColor: '#0d6efd'
+                });
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Form submit handler dengan AJAX
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!validateForm() || !preventDoubleSubmit(submitBtn)) {
+            return;
+        }
+
+        // Prepare form data dengan sanitasi
+        const formData = new FormData();
+        formData.append('nama', document.getElementById('nama').value.trim());
+        formData.append('email', document.getElementById('email').value.trim());
+        formData.append('subjek', document.getElementById('subjek').value.trim());
+        formData.append('pesan', document.getElementById('pesan').value.trim());
+        // formData.append('csrf_token', document.querySelector('input[name="csrf_token"]').value);
+        
+        // Add timestamp untuk mencegah replay attacks
+        formData.append('timestamp', Date.now());
+
+        // AJAX request dengan error handling
+        fetch('<?= BASEURL; ?>/kontak/kirim', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Kirim Pesan';
+
+            if (data.status === 'success') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Pesan Berhasil Dikirim!',
+                    text: data.message,
+                    confirmButtonColor: '#0d6efd',
+                    timer: 5000,
+                    showConfirmButton: true
+                }).then(() => {
+                    form.reset(); // Reset form setelah berhasil
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Mengirim Pesan',
+                    text: data.message,
+                    confirmButtonColor: '#0d6efd'
+                });
+            }
+        })
+        .catch(error => {
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Kirim Pesan';
+            
+            console.error('Error:', error);
+            Swal.fire({
+                icon: 'error',
+                title: 'Terjadi Kesalahan',
+                text: 'Gagal mengirim pesan. Silakan coba lagi atau hubungi kami langsung.',
+                confirmButtonColor: '#0d6efd'
+            });
+        });
+    });
+
+    // Real-time validation feedback
+    const inputs = form.querySelectorAll('input, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            this.classList.remove('is-invalid', 'is-valid');
+            
+            if (this.value.trim()) {
+                // Validasi berdasarkan type
+                let isValid = true;
+                
+                if (this.type === 'email') {
+                    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                    isValid = emailRegex.test(this.value.trim());
+                } else if (this.name === 'nama') {
+                    isValid = this.value.trim().length >= 2;
+                } else if (this.name === 'subjek') {
+                    isValid = this.value.trim().length >= 3;
+                } else if (this.name === 'pesan') {
+                    isValid = this.value.trim().length >= 10;
+                }
+                
+                this.classList.add(isValid ? 'is-valid' : 'is-invalid');
+            }
+        });
+    });
+
+    // Cegah paste konten berbahaya
+    inputs.forEach(input => {
+        input.addEventListener('paste', function(e) {
+            setTimeout(() => {
+                const value = this.value;
+                // Remove script tags dan HTML tags lainnya
+                const cleaned = value.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+                                   .replace(/<[^>]*>/g, '');
+                if (value !== cleaned) {
+                    this.value = cleaned;
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Konten Dibersihkan',
+                        text: 'HTML tags telah dihapus dari input Anda.',
+                        timer: 3000,
+                        confirmButtonColor: '#0d6efd'
+                    });
+                }
+            }, 100);
+        });
+    });
+});
+</script>

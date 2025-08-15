@@ -1,19 +1,19 @@
 <!-- Hero Section -->
-<div class="hero-success text-white py-5 mb-5 rounded-3">
+<div class="hero-primary text-white py-5 mb-5 rounded-3">
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-8">
-                <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInLeft">
+                <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInLeft text-white">
                     <i class="fas fa-newspaper me-3"></i>
                     Berita Sekolah
                 </h1>
-                <p class="lead animate__animated animate__fadeInLeft animate__delay-1s">
+                <p class="lead animate__animated animate__fadeInLeft animate__delay-1s text-white">
                     Informasi terkini seputar kegiatan dan perkembangan SMA NEGERI 1 KOTA TERNATE
                 </p>
             </div>
             <div class="col-lg-4 text-center animate__animated animate__fadeInRight">
                 <div class="bg-white rounded-circle p-4 d-inline-block shadow-lg">
-                    <i class="fas fa-bullhorn text-success" style="font-size: 4rem;"></i>
+                    <i class="fas fa-bullhorn text-primary" style="font-size: 4rem;"></i>
                 </div>
             </div>
         </div>
@@ -55,7 +55,7 @@
                 
                 <!-- Overlay badges -->
                 <div class="position-absolute top-0 start-0 p-3">
-                    <span class="badge bg-success">
+                    <span class="badge bg-primary">
                         <i class="fas fa-newspaper me-1"></i>
                         Berita
                     </span>
@@ -80,7 +80,7 @@
                 
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center text-muted small">
-                        <div class="bg-success rounded-circle p-2 me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
+                        <div class="bg-primary rounded-circle p-2 me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
                             <i class="fas fa-user text-white small"></i>
                         </div>
                         <div>
@@ -88,10 +88,11 @@
                             <small class="text-muted"><?= rand(50, 300); ?> views</small>
                         </div>
                     </div>
-                    <a href="<?= BASEURL; ?>/berita/detail/<?= $brt['id']; ?>" 
-                       class="btn btn-success btn-sm">
-                        <i class="fas fa-arrow-right me-1"></i>Baca
-                    </a>
+                    <button class="btn btn-primary btn-sm berita-detail-btn" 
+                            data-berita-id="<?= $brt['id']; ?>" 
+                            data-berita-title="<?= $brt['judul']; ?>">
+                        <i class="fas fa-arrow-right me-1"></i>Detail
+                    </button>
                 </div>
             </div>
         </div>
@@ -118,6 +119,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Search and Filter functionality
     const searchInput = document.getElementById('searchBerita');
     const filterSelect = document.getElementById('filterBerita');
     const beritaContainer = document.getElementById('beritaContainer');
@@ -155,5 +157,104 @@ document.addEventListener('DOMContentLoaded', function() {
 
     searchInput.addEventListener('input', filterBerita);
     filterSelect.addEventListener('change', filterBerita);
+
+    // Handle detail button clicks for berita
+    const beritaDetailButtons = document.querySelectorAll('.berita-detail-btn');
+    
+    beritaDetailButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const beritaId = this.getAttribute('data-berita-id');
+            const beritaTitle = this.getAttribute('data-berita-title');
+            const originalText = this.innerHTML;
+            
+            // Validation
+            if (!beritaId) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error!',
+                        text: 'ID berita tidak ditemukan',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                } else {
+                    alert('ID berita tidak ditemukan');
+                }
+                return;
+            }
+
+            // Loading state
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
+            this.style.pointerEvents = 'none';
+            
+            // Track event (for analytics if needed)
+            console.log(`Viewing detail for berita: ${beritaTitle} (ID: ${beritaId})`);
+            
+            // Simulate loading and redirect
+            setTimeout(() => {
+                // Navigate to detail page
+                window.location.href = `<?= BASEURL; ?>/berita/detail/${beritaId}`;
+            }, 300); // Short delay for better UX
+        });
+
+        // Add hover effects to detail buttons
+        button.addEventListener('mouseenter', function() {
+            if (this.style.pointerEvents !== 'none') {
+                this.style.transform = 'translateY(-1px)';
+                this.style.transition = 'all 0.2s ease';
+                this.style.boxShadow = '0 2px 8px rgba(13, 110, 253, 0.3)';
+            }
+        });
+
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+
+    // Make berita cards clickable (entire card leads to detail)
+    const beritaCards = document.querySelectorAll('.berita-item .card');
+    beritaCards.forEach(card => {
+        card.style.cursor = 'pointer';
+        card.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease';
+        
+        card.addEventListener('click', function(e) {
+            // Only trigger if not clicking on a button or link
+            if (!e.target.closest('button') && !e.target.closest('a')) {
+                const detailButton = this.querySelector('.berita-detail-btn');
+                if (detailButton) {
+                    detailButton.click();
+                }
+            }
+        });
+
+        // Add hover effect to entire card
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '';
+        });
+    });
+
+    // Success message for smooth UX
+    if (window.location.search.includes('from=berita')) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'info',
+                title: 'Kembali ke Daftar Berita',
+                text: 'Anda telah kembali dari halaman detail berita',
+                timer: 2000,
+                showConfirmButton: false,
+                position: 'top-end',
+                toast: true
+            });
+        }
+    }
 });
 </script>

@@ -5,7 +5,7 @@
         <div class="row align-items-center">
             <div class="col-lg-8">
                 <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInLeft">
-                    Selamat Datang di SMA NEGERI 1 KOTA TERNATE
+                    Selamat Datang di SMA Negeri 1 Kota Ternate
                 </h1>
                 <p class="lead mb-4 animate__animated animate__fadeInLeft animate__delay-1s">
                     Assalamu'alaikum Warahmatullahi Wabarakatuh<br>
@@ -125,7 +125,10 @@
                         <span class="badge bg-light-primary text-primary">
                             <i class="fas fa-tag me-1"></i>Kegiatan
                         </span>
-                        <a href="#" class="btn btn-sm btn-outline-primary">
+                        <a href="<?= BASEURL; ?>/kegiatan/detail/<?= $kgt['id']; ?>" 
+                           class="btn btn-sm btn-outline-primary kegiatan-detail-btn"
+                           data-kegiatan-id="<?= $kgt['id']; ?>"
+                           data-kegiatan-title="<?= htmlspecialchars($kgt['judul']); ?>">
                             <i class="fas fa-eye me-1"></i>Lihat Detail
                         </a>
                     </div>
@@ -177,9 +180,11 @@
                                 <i class="fas fa-user me-1"></i>Admin • 
                                 <i class="fas fa-eye me-1"></i><?= rand(50, 200); ?> views
                             </small>
-                            <a href="#" class="btn btn-sm btn-outline-success">
+                            <button class="btn btn-sm btn-outline-success berita-detail-btn-home" 
+                                    data-berita-id="<?= $brt['id']; ?>" 
+                                    data-berita-title="<?= $brt['judul']; ?>">
                                 <i class="fas fa-arrow-right me-1"></i>Baca Selengkapnya
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -191,3 +196,189 @@
         </div>
     </div>
 </section>
+
+<!-- JavaScript for Interactive Detail Buttons -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle detail button clicks for kegiatan on homepage
+    const kegiatanDetailButtons = document.querySelectorAll('.kegiatan-detail-btn');
+    
+    kegiatanDetailButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const kegiatanId = this.getAttribute('data-kegiatan-id');
+            const kegiatanTitle = this.getAttribute('data-kegiatan-title');
+            const originalText = this.innerHTML;
+            
+            // Validation
+            if (!kegiatanId) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error!',
+                        text: 'ID kegiatan tidak ditemukan',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                } else {
+                    alert('ID kegiatan tidak ditemukan');
+                }
+                return;
+            }
+
+            // Loading state
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
+            this.style.pointerEvents = 'none';
+            
+            // Track event (for analytics if needed)
+            console.log(`Viewing detail for kegiatan: ${kegiatanTitle} (ID: ${kegiatanId})`);
+            
+            // Simulate loading and redirect
+            setTimeout(() => {
+                // Navigate to detail page
+                window.location.href = `<?= BASEURL; ?>/kegiatan/detail/${kegiatanId}`;
+            }, 300); // Shorter delay for better UX
+        });
+
+        // Add hover effects to detail buttons
+        button.addEventListener('mouseenter', function() {
+            if (this.style.pointerEvents !== 'none') {
+                this.style.transform = 'translateY(-1px)';
+                this.style.transition = 'all 0.2s ease';
+                this.style.boxShadow = '0 2px 8px rgba(13, 110, 253, 0.3)';
+            }
+        });
+
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+
+    // Make kegiatan cards clickable (entire card leads to detail)
+    const kegiatanCards = document.querySelectorAll('.kegiatan-item .card');
+    kegiatanCards.forEach(card => {
+        card.style.cursor = 'pointer';
+        card.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease';
+        
+        card.addEventListener('click', function(e) {
+            // Only trigger if not clicking on a button or link
+            if (!e.target.closest('button') && !e.target.closest('a')) {
+                const detailButton = this.querySelector('.kegiatan-detail-btn');
+                if (detailButton) {
+                    detailButton.click();
+                }
+            }
+        });
+
+        // Add hover effect to entire card
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '';
+        });
+    });
+
+    // Success message for smooth UX
+    if (window.location.search.includes('from=kegiatan')) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'info',
+                title: 'Kembali ke Beranda',
+                text: 'Anda telah kembali dari halaman detail kegiatan',
+                timer: 2000,
+                showConfirmButton: false,
+                position: 'top-end',
+                toast: true
+            });
+        }
+    }
+
+    // Handle detail button clicks for berita on homepage
+    const beritaDetailButtonsHome = document.querySelectorAll('.berita-detail-btn-home');
+    
+    beritaDetailButtonsHome.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const beritaId = this.getAttribute('data-berita-id');
+            const beritaTitle = this.getAttribute('data-berita-title');
+            const originalText = this.innerHTML;
+            
+            // Validation
+            if (!beritaId) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error!',
+                        text: 'ID berita tidak ditemukan',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                } else {
+                    alert('ID berita tidak ditemukan');
+                }
+                return;
+            }
+
+            // Loading state
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Loading...';
+            this.style.pointerEvents = 'none';
+            
+            // Track event (for analytics if needed)
+            console.log(`Viewing detail for berita: ${beritaTitle} (ID: ${beritaId})`);
+            
+            // Simulate loading and redirect
+            setTimeout(() => {
+                // Navigate to detail page
+                window.location.href = `<?= BASEURL; ?>/berita/detail/${beritaId}`;
+            }, 300); // Short delay for better UX
+        });
+
+        // Add hover effects to detail buttons
+        button.addEventListener('mouseenter', function() {
+            if (this.style.pointerEvents !== 'none') {
+                this.style.transform = 'translateY(-1px)';
+                this.style.transition = 'all 0.2s ease';
+                this.style.boxShadow = '0 2px 8px rgba(13, 110, 253, 0.3)';
+            }
+        });
+
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+
+    // Make berita list items clickable on homepage
+    const beritaListItems = document.querySelectorAll('.list-group-item');
+    beritaListItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.style.transition = 'transform 0.2s ease, background-color 0.2s ease';
+        
+        item.addEventListener('click', function(e) {
+            // Only trigger if not clicking on a button
+            if (!e.target.closest('button')) {
+                const detailButton = this.querySelector('.berita-detail-btn-home');
+                if (detailButton) {
+                    detailButton.click();
+                }
+            }
+        });
+
+        // Add hover effect to list items
+        item.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = 'rgba(13, 110, 253, 0.05)';
+        });
+
+        item.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+        });
+    });
+});
+</script>

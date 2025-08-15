@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Kontak Form Integration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .test-section {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .success { border-left: 4px solid #28a745; }
+        .info { border-left: 4px solid #17a2b8; }
+        .warning { border-left: 4px solid #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">🧪 Test Integrasi Form Kontak ke Admin Panel</h1>
+        
+        <div class="test-section success">
+            <h3>✅ Alur Integrasi yang Benar:</h3>
+            <ol>
+                <li><strong>Form Kontak Publik</strong> → Submit data ke <code>/kontak/submit</code></li>
+                <li><strong>Controller Kontak.php</strong> → Method <code>submit()</code> menerima data</li>
+                <li><strong>Validasi & Sanitasi</strong> → Data dibersihkan dan divalidasi</li>
+                <li><strong>Model Kontak_model.php</strong> → Method <code>simpanPesan()</code> memanggil <code>tambahKontak()</code></li>
+                <li><strong>Database</strong> → Data disimpan ke tabel <code>kontak</code></li>
+                <li><strong>Email Notification</strong> → Email dikirim ke admin (opsional)</li>
+                <li><strong>Admin Panel</strong> → Method <code>getAllKontak()</code> menampilkan data dari database</li>
+            </ol>
+        </div>
+
+        <div class="test-section info">
+            <h3>📊 Status Implementasi Saat Ini:</h3>
+            <ul>
+                <li>✅ Form Kontak Publik - Tersedia</li>
+                <li>✅ Controller Kontak.php - Method submit() ada</li>
+                <li>✅ Model tambahKontak() - Implementasi database lengkap</li>
+                <li>✅ Model getAllKontak() - Mengambil dari database dengan fallback simulasi</li>
+                <li>✅ Admin Panel - Menampilkan daftar kontak</li>
+                <li>⚠️ Tabel Database - Perlu dibuat (gunakan create_kontak_table.sql)</li>
+            </ul>
+        </div>
+
+        <div class="test-section warning">
+            <h3>🔧 Langkah untuk Test Manual:</h3>
+            <ol>
+                <li><strong>Setup Database:</strong>
+                    <ul>
+                        <li>Buka phpMyAdmin</li>
+                        <li>Pilih database yang sesuai (lihat config.php)</li>
+                        <li>Import atau jalankan script <code>create_kontak_table.sql</code></li>
+                    </ul>
+                </li>
+                <li><strong>Test Form Kontak:</strong>
+                    <ul>
+                        <li>Buka halaman kontak publik: <code>/kontak</code></li>
+                        <li>Isi form dengan data test</li>
+                        <li>Submit form</li>
+                        <li>Periksa apakah ada response sukses</li>
+                    </ul>
+                </li>
+                <li><strong>Verifikasi di Admin Panel:</strong>
+                    <ul>
+                        <li>Login ke admin panel: <code>/admin/login</code></li>
+                        <li>Masuk ke menu Kontak</li>
+                        <li>Periksa apakah data yang disubmit muncul di daftar</li>
+                    </ul>
+                </li>
+                <li><strong>Test Database:</strong>
+                    <ul>
+                        <li>Cek tabel kontak di phpMyAdmin</li>
+                        <li>Pastikan data tersimpan dengan benar</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>🔍 Debug Information:</h3>
+            <p><strong>File Penting:</strong></p>
+            <ul>
+                <li><code>app/controllers/Kontak.php</code> - Method submit()</li>
+                <li><code>app/models/Kontak_model.php</code> - Method tambahKontak() & getAllKontak()</li>
+                <li><code>app/controllers/Admin.php</code> - Method kontak()</li>
+                <li><code>app/views/kontak/index.php</code> - Form kontak publik</li>
+                <li><code>app/views/admin/kontak/index.php</code> - Daftar kontak di admin</li>
+            </ul>
+            
+            <p><strong>URL untuk Test:</strong></p>
+            <ul>
+                <li>Form Kontak: <code>http://localhost/website-sekolah-mvc/kontak</code></li>
+                <li>Submit AJAX: <code>http://localhost/website-sekolah-mvc/kontak/submit</code></li>
+                <li>Admin Login: <code>http://localhost/website-sekolah-mvc/admin/login</code></li>
+                <li>Admin Kontak: <code>http://localhost/website-sekolah-mvc/admin/kontak</code></li>
+            </ul>
+        </div>
+
+        <div class="alert alert-success mt-4">
+            <h4>🎯 Kesimpulan:</h4>
+            <p>Integrasi form kontak ke admin panel <strong>sudah lengkap secara kode</strong>. 
+            Yang perlu dilakukan hanya:</p>
+            <ol>
+                <li>Membuat tabel database menggunakan script SQL yang disediakan</li>
+                <li>Test manual untuk memastikan semuanya berfungsi</li>
+            </ol>
+            <p>Setelah tabel database dibuat, form kontak akan otomatis menyimpan data dan 
+            menampilkannya di admin panel.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

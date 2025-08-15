@@ -11,20 +11,25 @@ class App {
 
     public function __construct() {
         // Parsing URL untuk mendapatkan controller, method, dan parameter
-        // Parsing URL untuk mendapatkan controller, method, dan parameter
         $url = $this->parseURL();
         
         // Mengecek dan memuat controller berdasarkan URL
         // Jika controller tidak ada, gunakan controller default (Home)
         if(isset($url[0])) {
-            if(file_exists('../app/controllers/' . $url[0] . '.php')) {
-                $this->controller = $url[0];
+            // Capitalize first letter untuk match dengan nama file controller
+            $controllerName = ucfirst(strtolower($url[0]));
+            $controllerFile = '../app/controllers/' . $controllerName . '.php';
+            
+            if(file_exists($controllerFile)) {
+                $this->controller = $controllerName;
                 unset($url[0]);
             }
         }
 
         // Memuat file controller dan membuat instance
-        require_once '../app/controllers/' . $this->controller . '.php';
+        $controllerPath = '../app/controllers/' . $this->controller . '.php';
+        
+        require_once $controllerPath;
         $this->controller = new $this->controller;
 
         // Mengecek dan mengatur method berdasarkan URL
